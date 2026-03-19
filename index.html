@@ -8,6 +8,11 @@
     <!-- Telegram -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     
+    <!-- Отключаем кэширование -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
     <style>
         * {
             margin: 0;
@@ -23,6 +28,7 @@
             overflow-x: hidden;
             position: relative;
             width: 100%;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
         }
 
         /* 🔥 АНИМИРОВАННЫЙ ФОН 🔥 */
@@ -586,7 +592,7 @@
             box-shadow: 0 0 15px rgba(255, 170, 0, 0.3);
         }
 
-        /* 🔥 КАСТОМНЫЙ ВЫБОР ПОВТОРЕНИЯ (ВСЕ 4 ВАРИАНТА + МЕСЯЦ) 🔥 */
+        /* 🔥 КАСТОМНЫЙ ВЫБОР ПОВТОРЕНИЯ 🔥 */
         .repeat-selector {
             display: flex;
             flex-wrap: wrap;
@@ -795,7 +801,7 @@
             <button class="add-button" onclick="showForm('plan')">+ Добавить план</button>
         </div>
 
-        <!-- ФОРМА (ИСПРАВЛЕНА) -->
+        <!-- ФОРМА -->
         <div class="task-form" id="taskForm">
             <div class="form-group"><label>Название</label><input type="text" id="taskName" placeholder="Например: Зарядка" maxlength="30"></div>
             <div class="form-group"><label>Описание</label><input type="text" id="taskDesc" placeholder="Необязательно" maxlength="50"></div>
@@ -822,9 +828,27 @@
     </div>
 
     <script>
-        // Telegram
+        // Telegram с ПОЛНОЭКРАННЫМ режимом для планшета
         let tg = window.Telegram?.WebApp;
-        if (tg) { tg.expand(); tg.ready(); }
+        if (tg) {
+            // Разворачиваем на максимальную высоту
+            tg.expand();
+            
+            // Пробуем включить полноэкранный режим (для планшетов)
+            if (tg.requestFullscreen) {
+                tg.requestFullscreen();
+                console.log('Fullscreen mode activated');
+            }
+            
+            // Получаем безопасную область экрана
+            let safeArea = tg.contentSafeAreaInset || { top: 0, right: 0, bottom: 0, left: 0 };
+            document.body.style.paddingTop = safeArea.top + 'px';
+            document.body.style.paddingRight = safeArea.right + 'px';
+            document.body.style.paddingBottom = safeArea.bottom + 'px';
+            document.body.style.paddingLeft = safeArea.left + 'px';
+            
+            tg.ready();
+        }
 
         // Данные
         let habits = JSON.parse(localStorage.getItem('habits')) || [
